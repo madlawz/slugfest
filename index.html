@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Withings OAuth Callback</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 640px; margin: 8vh auto; padding: 0 20px; line-height: 1.55;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .row { display: flex; gap: 8px; margin: 16px 0; align-items: stretch; }
+    code#code {
+      flex: 1; padding: 12px 14px; background: rgba(127,127,127,0.12);
+      border: 1px solid rgba(127,127,127,0.35); border-radius: 8px;
+      font-size: 0.95rem; word-break: break-all;
+    }
+    button {
+      padding: 0 16px; border: 0; border-radius: 8px;
+      background: #2563eb; color: #fff; font-size: 0.9rem; cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+    .muted { color: #6b7280; font-size: 0.88rem; }
+    .err { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>Withings authorization</h1>
+  <div id="result"></div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const state = params.get("state");
+    const error = params.get("error");
+    const el = document.getElementById("result");
+
+    if (error) {
+      el.innerHTML =
+        '<p class="err">Authorization failed: <b></b></p>' +
+        '<p class="muted">Go back to your terminal, run the auth step again, and retry.</p>';
+      el.querySelector("b").textContent = error;
+    } else if (code) {
+      el.innerHTML =
+        '<p>Copy this authorization code and paste it into your terminal:</p>' +
+        '<div class="row"><code id="code"></code>' +
+        '<button id="copy">Copy</button></div>' +
+        '<p class="muted">state: <span id="st"></span> &middot; ' +
+        'Codes are short-lived (~30s), so exchange it promptly.</p>';
+      el.querySelector("#code").textContent = code;
+      el.querySelector("#st").textContent = state || "(none)";
+      const btn = el.querySelector("#copy");
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(code).then(() => { btn.textContent = "Copied"; });
+      });
+    } else {
+      el.innerHTML =
+        '<p class="muted">This is the Withings OAuth callback page. ' +
+        'Nothing to see here yet &mdash; Thanks for stopping by.</p>';
+    }
+  </script>
+</body>
+</html>
