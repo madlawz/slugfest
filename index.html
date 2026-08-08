@@ -23,6 +23,7 @@
     }
     button:active { transform: translateY(1px); }
     .muted { color: #6b7280; font-size: 0.88rem; }
+    label.muted { display: block; margin-top: 14px; }
     .err { color: #b91c1c; }
   </style>
 </head>
@@ -43,17 +44,25 @@
       el.querySelector("b").textContent = error;
     } else if (code) {
       el.innerHTML =
-        '<p>Copy this authorization code and paste it into your terminal:</p>' +
+        '<p>Copy this code and state, then paste them into the dashboard\'s connect form:</p>' +
+        '<label class="muted">Code</label>' +
         '<div class="row"><code id="code"></code>' +
-        '<button id="copy">Copy</button></div>' +
-        '<p class="muted">state: <span id="st"></span> &middot; ' +
-        'Codes are short-lived (~30s), so exchange it promptly.</p>';
+        '<button id="copy-code">Copy</button></div>' +
+        '<label class="muted">State</label>' +
+        '<div class="row"><code id="state"></code>' +
+        '<button id="copy-state">Copy</button></div>' +
+        '<p class="muted">Codes are short-lived (~30s), so exchange it promptly.</p>';
       el.querySelector("#code").textContent = code;
-      el.querySelector("#st").textContent = state || "(none)";
-      const btn = el.querySelector("#copy");
-      btn.addEventListener("click", () => {
-        navigator.clipboard.writeText(code).then(() => { btn.textContent = "Copied"; });
-      });
+      el.querySelector("#state").textContent = state || "(none)";
+
+      const wireCopy = (btnId, text) => {
+        const btn = el.querySelector(btnId);
+        btn.addEventListener("click", () => {
+          navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; });
+        });
+      };
+      wireCopy("#copy-code", code);
+      wireCopy("#copy-state", state || "");
     } else {
       el.innerHTML =
         '<p class="muted">This is the Withings OAuth callback page. ' +
